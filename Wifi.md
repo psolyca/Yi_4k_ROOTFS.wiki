@@ -14,15 +14,13 @@ But only 3 parameters are editable :
 The configuration script change parameters from default `/usr/local/share/script/wifi.conf` and create `/tmp/wifi.conf`.
 
 Then, depending of `WIFI_MODE` :
-* ap => `/usr/local/share/script/wifi_xy_restart.sh`
-* sta => `/usr/local/share/script/wifi_xc_restart.sh`
+* ap => `/usr/local/share/script/wifi_xy_restart.sh` => `wifi_xy_start.sh` => `sta_xy_start.sh` or `ap_xy_start.sh`
+* sta => `/usr/local/share/script/wifi_xc_restart.sh` => `wifi_xc_start.sh` => `sta_xc_start.sh`or `ap_xy_start.sh`
 
-`wifi_xy_restart.sh` handle also station mode if a `sta.conf` file exist on the SDCard and AP mode can be change with a `wifi.conf` file on the SD Card.
-`wifi_xc_restart.sh` handle only station mode but with no editable parameters (i.e `AP_COUNTRY` is always `CN`) and faile every time.
+`wifi_xy_start.sh` handle also station mode if a `sta.conf` file exist on the SDCard and AP mode can be change with a `wifi.conf` file on the SD Card.<br>
+`wifi_xc_start.sh` supposing to handle station mode export only AP settings and some parameters which are not editable (i.e `AP_COUNTRY` is always `CN`) and fail every time.
 
 By the way, wifi.conf as both station mode and AP mode settings.
-
-An optimisation could be to only have two links (wifi_xy_restart.sh and wifi_xc_restart.sh) to one wifi_restart.sh file which handle everything with either default wifi.conf or a provided wifi.conf.
 
 # Reference to wifi in firmware (1.10.7)
 * save_wifi_log.sh > RTOS x3
