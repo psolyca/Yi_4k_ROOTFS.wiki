@@ -2,18 +2,27 @@ A folder named 'events' in the root of the SDCard should be created in order to 
 
 In this folder, a python script which name is the name of the event should be created (i.e. adapter_status.py for adapter_status event).
 
-The file must contain the following function which return an arg dictionary with all commands and values.
-Example for adapter_status.py :
+The file must contain a function named cmd which take two arguments :
+* obj -> is the cmdYi class with all methods and attributs needed to run commands to the RTOS, the one really needed is execute(commands, _sCB)
+* _res -> is the event message from the RTOS which start the callback, it is a dictionnary in the form of {'msg_id': 7, 'type': event_name, 'param': event_param, 'value': event_value}
+
+A template is as follow :
 ```
-# _param is a string
-def cmd(_param):
-    arg= {}
-    if _param == "1":
-        arg['setRecordMode']= 0
-        arg['startRecording']= True
-    else:
-        arg['stopRecording']= True
-    return arg
+def cmd(obj, _res):
+	args= {}
+	
+	# Launch command in Linux OS
+	# Launch only oneshoot commands
+	# For commands not needed for callback, use events_boot.py
+	subprocess.call(['command 1', 'arg1', 'arg2', '...'])
+	
+	if _res['param'] == "value":
+		args['API command 1']= integer
+		args['API command 2']= boolean
+	else:
+		args['API command 3']= boolean
+	
+        obj.execute(args, _sCB= True)
 ```
 As the script is a python script, all kind of things could be done before returning arg variable.
 
