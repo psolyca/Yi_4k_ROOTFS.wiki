@@ -32,6 +32,7 @@ Where :
 * value is the one describe in the [events list](#events_list)
 * API command is the command in the [commands list](#commands_list)
 * argument is a argument of the [commands](#commands_list) or None if no argument needed
+
 As the script is a python script, all kind of things could be done before returning args dictionnary.
 
 ## <a id="events_list"></a> Events list
