@@ -1,304 +1,287 @@
-A folder named 'events' in the root of the SDCard should be created in order to trigger the function.
+## Description
+A python script (cmdyi.py) is launch when any connection starts (wifi or ethernet) and when a folder called `events` is created in the SDCard.
 
-In this folder, a python script which name is the name of the event should be created (i.e. adapter_status.py for adapter_status event).
+This main script look for others python scripts in this folder which are named as the name of the event (i.e. adapter_status.py for adapter_status event) which are [listed here](events_list).
 
-The file must contain a function named cmd which take two arguments :
-* obj -> is the cmdYi class with all methods and attributs needed to run commands to the RTOS, the one really needed is execute(commands, _sCB)
-* _res -> is the event message from the RTOS which start the callback, it is a dictionnary in the form of {'msg_id': 7, 'type': event_name, 'param': event_param, 'value': event_value}
+The file must contain the function `cmd(obj, _res)` :
+* obj
 
-A template is as follow :
+    This is the yiCmd class.  
+    The only method needed is `execute(commands, _sCB)` where `commands` is a dictionnary of commands/argument and `_sCB` should be `True`.
+* _res
+
+    This is the complete event message used to start the callback.  
+    It is a dictionnary in the form of {'msg_id': 7, 'type': event_name, 'param': event_param, 'value': event_value}.  
+    The value corresponding to the `type` key is used has the script name.  
+
+**Remote app on phone should be avoided if event active or the cam should be rebooted in order to be activate again.**
+## Script Template
 ```
 def cmd(obj, _res):
 	args= {}
-	
-	# Launch command in Linux OS
-	# Launch only oneshoot commands
-	# For commands not needed for callback, use events_boot.py
-	subprocess.call(['command 1', 'arg1', 'arg2', '...'])
-	
+
 	if _res['param'] == "value":
-		args['API command 1']= integer
-		args['API command 2']= boolean
+		args['API command 1']= argument
+		args['API command 2']= None
 	else:
-		args['API command 3']= boolean
+		args['API command']= argument
 	
         obj.execute(args, _sCB= True)
 ```
-As the script is a python script, all kind of things could be done before returning arg variable.
+Where :
+* value is the one describe in the [events list](events_list)
+* API command is the command in the [commands list](commands_list)
+* argument is a argument of the [commands](commands_list) or None if no argument needed
+As the script is a python script, all kind of things could be done before returning args dictionnary.
 
-Events are (_not implemented in italic_) with the parameter(s) send by the event (_param as string) :
+## <a id="events_list"></a> Events list
 * start_video_record
-     parameters of the video
+
+    When a video capture is started
+    {'msg_id': 7, 'type': 'start_video_record'}  
 * video_record_complete
-     path and name of the video
+
+    When a video capture is stopped
+    {'sdate': u'2019-04-24 10:20:08', 'mdate': '2019-04-24 10:20:08', 'sub': '/tmp/fuse_d/DCIM/100MEDIA/YDXJ0001.SEC', 'msg_id': 7, 'param': '/tmp/fuse_d/DCIM/100MEDIA/YDXJ0001.MP4', 'msize': 201464660, 'type': 'video_record_complete', 'ssize': 2238196}
+    * param : full path of the video (To get the download URL of the video, replace /tmp/fuse_d/ with http://ip_of_your_Yi/) 
+    * sub: full path of the video low quality (To get the download URL of the video, replace /tmp/fuse_d/ with http://ip_of_your_Yi/)
 * start_photo_capture
-    parameters of the photo
+
+    When a photo is captured  
+    { "msg_id": 7, "type": "start_photo_capture", "param":"precise quality;off"}  
+    * param : type of capture;??
 * photo_taken
-     path and name of the photo
+
+    When a photo is captured  
+    { "msg_id": 7, "type": "photo_taken", "param":"/tmp/fuse_d/DCIM/100MEDIA/YDXJ0001.jpg"}  
+    * param : full path of the image (To get the download URL of the image, replace /tmp/fuse_d/ with http://ip_of_your_Yi/)
 * enter_album
+
+    {'msg_id': 7, 'type': 'enter_album'}  
 * exit_album
+
+    {'msg_id': 7, 'type': 'exit_album', 'param': '0'}  
 * battery
-     0-100 : battery percentage (discharging)
+
+    Send each time battery level change (discharging)  
+    { "msg_id": 7, "type": "battery", "param":"20"}  
+    * param 0-100 : battery percentage
 * battery_status
-     0 : adapter connected (or battery removed)
-     1 : adapter disconnted (or battery inserted)
+
+    Send when the battery is inserted/removed  
+    { "msg_id": 7, "type": "battery_status" ,"param":"1"}  
+    * param 0 : battery removed
+    * param 1 : battery inserted
 * adapter
-     0-100 : battery percentage (charging)
+
+    Send each time battery level change (charging)  
+    { "msg_id": 7, "type": "adapter", "param":"20"}  
+    * param 0-100 : battery percentage
 * adapter_status
-     0 : disconnected
-     1 : connected
+
+    Send when the USB cable is connected/disconnected  
+    { "msg_id": 7, "type": "adapter_status" ,"param":"1"}  
+    * param 0 : cable disconnected
+    * param 1 : cable connected
 * sdcard_format_done
 * setting_changed
-    list of settings
-* _switch_to_rec_mode_
-* _switch_to_cap_mode_
-* _sd_card_status_
-     _insert_
-     _remove_
 
-Commands are the following :
+    {'related': [{'dewarp_support_status': 'on'}, {'eis_support_status': 'off'}, {'rec_audio_support': 'off'}, {'sound_effect_support': 'off'}, {'support_flat_color': 'on'}, {'support_sharpness': 'on'}, {'support_fov': 'off'}], 'msg_id': 7, 'type': 'setting_changed', 'value': 'precise self quality', 'param': 'capture_mode'}
+    * param :
+        * capture_mode for photo mode
+        * rec_mode for video mode
+    * value :
+        * precise quality (normal photo)
+        * precise self quality (photo with timer)
+        * burst quality (photo in burst mode)
+        * precise quality cont. (time lapse photo)
+        * record (normal video)
+        * record_slow_motion (slow motion video)
+        * record_loop (loop video)
+        * record_photo (video+photo mode)
+    * related : all settings related to the mode
+* _switch_to_rec_mode_
+
+    When switching from capture mode to record mode
+    {'msg_id': 7, 'type': 'switch_to_rec_mode'}
+* _switch_to_cap_mode_
+
+    When switching from record mode to capture mode
+    {'msg_id': 7, 'type': 'switch_to_cap_mode'}
+* _sd_card_status_
+
+    When a SDcard is inserted/removed  
+    { "msg_id": 7, "type": "sd_card_status" ,"param":"insert"}
+    * param insert : SDCard is inserted
+    * param remove : SDCard is removed
+
+## <a id="commands_list"></a> Commands list
+Arguments are in {}.  
+If separated by `|` choose only one.  
+If no argument given, use `None`in the script.
 * startRecording
 * stopRecording
 * capturePhoto
-* getFileList GETFILELIST
-* deleteFile DELETEFILE
+* getFileList
+* deleteFile {Name of the file}
 * startViewFinder
 * stopViewFinder
 * getSettings
-* setDateTime "yyyy-MM-dd HH:mm:ss" SETDATETIME "YYYY_MM_DD HH:MM:SS"
-* setSystemMode {0,1}
-					0: 'capture'
-					1: 'record'
+* setDateTime {"yyyy-MM-dd HH:mm:ss"}
+* setSystemMode {capture|record}
 * getVideoResolution
-* setVideoResolution {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}
-					0: '3840x2160 30P 16:9'
-					1: '3840x2160 30P 16:9 super'
-					2: '2560x1920 30P 4:3'
-					3: '1920x1440 60P 4:3'
-					4: '1920x1440 30P 4:3'
-					5: '1920x1080 120P 16:9'
-					6: '1920x1080 120P 16:9 super'
-					7: '1920x1080 60P 16:9'
-					8: '1920x1080 60P 16:9 super'
-					9: '1920x1080 30P 16:9'
-					10: '1920x1080 30P 16:9 super'
-					11: '1280x960 120P 4:3'
-					12: '1280x960 60P 4:3'
-					13: '1280x720 240P 16:9'
-					14: '1280x720 120P 16:9 super'
-					15: '1280x720 60P 16:9 super'
-					16: '840x480 240P 16:9'
+* setVideoResolution {One value choosen in the [resolutions table](resolutions_table)}
 * getPhotoResolution
-* setPhotoResolution {0,1,2,3,4}
-					0: '12MP (4000x3000 4:3) fov:w'
-					1: '7MP (3008x2256 4:3) fov:w'
-					2: '7MP (3008x2256 4:3) fov:m'
-					3: '5MP (2560x1920 4:3) fov:m'
-					4: '8MP (3840x2160 16:9) fov:w'
+* setPhotoResolution {'12MP (4000x3000 4:3) fov:w' | '7MP (3008x2256 4:3) fov:w' | '7MP (3008x2256 4:3) fov:m' | '5MP (2560x1920 4:3) fov:m' | '8MP (3840x2160 16:9) fov:w'}
 * getPhotoWhiteBalance
-* setPhotoWhiteBalance {0,1,2,3,4}
-					0: 'auto'
-					1: 'native'
-					2: '3000k'
-					3: '5500k'
-					4: '6500k'
+* setPhotoWhiteBalance {'auto' |  'native' | '3000k' | '5500k' | '6500k'}
 * getVideoWhiteBalance
-* setVideoWhiteBalance {0,1,2,3,4}
-					0: 'auto'
-					1: 'native'
-					2: '3000k'
-					3: '5500k'
-					4: '6500k'
+* setVideoWhiteBalance {'auto' | 'native' | '3000k' | '5500k' | '6500k'}
 * getPhotoISO
-* setPhotoISO {0,1,2,3,4,5,6}
-					0: 'auto'
-					1: '100'
-					2: '200'
-					3: '400'
-					4: '800'
-					5: '1600'
-					6: '6400'
+* setPhotoISO {'auto' | '100' | '200' | '400' | '800' | '1600' | '6400'}
 * getVideoISO
-* setVideoISO {0,1,2,3,4,5,6}
-					0: 'auto'
-					1: '100'
-					2: '200'
-					3: '400'
-					4: '800'
-					5: '1600'
-					6: '6400'
+* setVideoISO {'auto' | '100' | '200' | '400' | '800' | '1600' | '6400'}
 * getPhotoExposureValue
-* setPhotoExposureValue {0,1,2,3,4,5,6,7,8}
-					0: '-2.0'
-					1: '-1.5'
-					2: '-1.0'
-					3: '-0.5'
-					4: '0',
-					5: '+0.5'
-					6: '+1.0'
-					7: '+1.5'
-					8: '+2.0'
+* setPhotoExposureValue {'-2.0' | '-1.5' | '-1.0' | '-0.5' | '0' | '+0.5' | '+1.0' | '+1.5' | '+2.0'}
 * getVideoExposureValue
-* setVideoExposureValue {0,1,2,3,4,5,6,7,8}
-					0: '-2.0'
-					1: '-1.5'
-					2: '-1.0'
-					3: '-0.5'
-					4: '0',
-					5: '+0.5'
-					6: '+1.0'
-					7: '+1.5'
-					8: '+2.0'
+* setVideoExposureValue {'-2.0' | '-1.5' | '-1.0' | '-0.5' | '0' | '+0.5' | '+1.0' | '+1.5' | '+2.0'}
 * getPhotoShutterTime
-* setPhotoShutterTime {0,1,2,3,4,5}
-					0: 'auto'
-					1: '2s'
-					2: '5s'
-					3: '10s'
-					4: '20s'
-					5: '30s'
+* setPhotoShutterTime {'auto' | '2s' | '5s' | '10s' | '20s' | '30s'}
 * getVideoSharpness
-* setVideoSharpness {0,1,2}
-					0: 'low'
-					1: 'medium'
-					2: 'high'
+* setVideoSharpness {'low' | 'medium' | 'high'}
 * getPhotoSharpness
-* setPhotoSharpness {0,1,2}
-					0: 'low'
-					1: 'medium'
-					2: 'high'
+* setPhotoSharpness {'low' | 'medium' | 'high'}
 * getVideoFieldOfView
-* setVideoFieldOfView {0,1,2}
-					0: 'wide'
-					1: 'medium'
-					2: 'narrow'
+* setVideoFieldOfView {wide' | 'medium' | 'narrow'}
 * getRecordMode
-* setRecordMode {0,1,2,3,4}
-					0: 'record'
-					1: 'record_timelapse'
-					2: 'record_slow_motion'
-					3: 'record_loop'
-					4: 'record_photo'
+* setRecordMode {'record' | 'record_timelapse' | 'record_slow_motion' | 'record_loop' | 'record_photo'}
 * getCaptureMode
-* setCaptureMode {0,1,2,3}
-					0: 'precise quality'
-					1: 'precise self quality'
-					2: 'burst quality'
-					3: 'precise quality cont.'
+* setCaptureMode {'precise quality' | 'precise self quality' | 'burst quality' | 'precise quality cont.'}
 * getMeteringMode
-* setMeteringMode {0,1,2}
-					0: 'center'
-					1: 'average'
-					2: 'spot'
+* setMeteringMode {'center' | 'average' | 'spot'}
 * getVideoQuality
-* setVideoQuality {0,1,2}
-					0: 'S.Fine'
-					1: 'Fine'
-					2: 'Normal'
+* setVideoQuality {'S.Fine' | 'Fine' | 'Normal'}
 * getVideoColorMode
-* setVideoColorMode {0,1}
-					0: 'yi'
-					1: 'flat'
+* setVideoColorMode {'yi' | 'flat'}
 * getPhotoColorMode
-* setPhotoColorMode {0,1}
-					0: 'yi'
-					1: 'flat'
+* setPhotoColorMode {'yi' |  'flat'}
 * getElectronicImageStabilizationState
-* setElectronicImageStabilizationState {0,1}
-					0: 'on'
-					1: 'off'
+* setElectronicImageStabilizationState {'on' | 'off'}
 * getAdjustLensDistortionState
-* setAdjustLensDistortionState {0,1}
-					0: 'on'
-					1: 'off'
+* setAdjustLensDistortionState {0'on' | 'off'}
 * getVideoMuteState
-* setVideoMuteState {0,1}
-					0: 'on'
-					1: 'off'
+* setVideoMuteState {'on' | 'off'}
 * getVideoTimestamp
-* setVideoTimestamp {0,1,2,3}
-					0: 'off'
-					1: 'time'
-					2: 'date'
-					3: 'date/time'
+* setVideoTimestamp {'off' | 'time' | 'date' | 'date/time'}
 * getPhotoTimestamp
-* setPhotoTimestamp {0,1,2,3}
-					0: 'off'
-					1: 'time'
-					2: 'date'
-					3: 'date/time'
+* setPhotoTimestamp {'off' | 'time' | 'date' | 'date/time'}
 * getLEDMode
-* setLEDMode {0,1,2}
-					0: 'all enable'
-					1: 'all disable'
-					2: 'status enable'
+* setLEDMode {'all enable' | 'all disable' | 'status enable'}
 * getVideoStandard
-* setVideoStandard {0,1}
-					0: 'PAL'
-					1: 'NTSC'
+* setVideoStandard {'PAL' | 'NTSC'}
 * getTimeLapseVideoInterval
-* setTimeLapseVideoInterval {0,1,2,3,4,5,6}
-					0: '0.5'
-					1: '1'
-					2: '2'
-					3: '5'
-					4: '10'
-					5: '30',
-					6: '60'
+* setTimeLapseVideoInterval {'0.5' | '1' | '2' | '5' | '10' | '30' | '60'}
 * getTimeLapsePhotoInterval
-* setTimeLapsePhotoInterval {0,1,2,3,4,5,6,7,8,9,10,11,12}
-					0: 'continue'
-					1: '0.5 sec'
-					2: '1.0 sec'
-					3: '2.0 sec'
-					4: '5.0 sec'
-					5: '10.0 sec'
-					6: '30.0 sec'
-					7: '60.0 sec'
-					8: '2.0 min'
-					9: '5.0 min'
-					10: '10.0 min'
-					11: '30.0 min'
-					12: '60.0 min'
+* setTimeLapsePhotoInterval {'continue' | '0.5 sec' | '1.0 sec' | '2.0 sec' | '5.0 sec' | '10.0 sec' | '30.0 sec'  | '60.0 sec' | '2.0 min' | '5.0 min' | '10.0 min' | '30.0 min' | '60.0 min'}
 * getTimeLapseVideoDuration
-* setTimeLapseVideoDuration {0,1,2,3,4,5,6,7}
-					0: 'off'
-					1: '6s'
-					2: '8s'
-					3: '10s'
-					4: '20s'
-					5: '30s'
-					6: '60s'
-					7: '120s'
+* setTimeLapseVideoDuration {'off' | '6s' | '8s' | '10s' | '20s' | '30s' | '60s' | '120s'}
 * getScreenAutoLock
-* setScreenAutoLock {0,1,2,3}
-					0: 'never'
-					1: '30s'
-					2: '60s'
-					3: '120s'
+* setScreenAutoLock {'never' | '30s' | '60s' | '120s'}
 * getAutoPowerOff
-* setAutoPowerOff {0,1,2,3}
-					0: 'off'
-					1: '3 minutes'
-					2: '5 minutes'
-					3: '10 minutes'
+* setAutoPowerOff {'off' | '3 minutes' | '5 minutes' | '10 minutes'}
 * getVideoRotateMode
-* setVideoRotateMode {0,1,2}
-					0: 'off'
-					1: 'on'
-					2: 'auto'
+* setVideoRotateMode {'off' | 'on' | 'auto'}
 * getBuzzerVolume
-* setBuzzerVolume {0,1,2}
-					0: 'high'
-					1: 'low'
-					2: 'mute'
+* setBuzzerVolume {'high' | 'low' | 'mute'}
 * getLoopDuration
-* setLoopDuration {0,1,2,3,4}
-					0: '5 minutes'
-					1: '20 minutes'
-					2: '60 minutes'
-					3: '120 minutes'
-					4: 'max'
+* setLoopDuration { '5 minutes' | '20 minutes' | '60 minutes' | '120 minutes' | 'max'}
 
-WiFi must be activate as AP or STA
-Remote app on phone should be avoided if event active or the cam shuld be rebooted in order to be activate again.
+<a id="resolutions_table"></a> Resolutions table
+| NTSC | PAL |
+|------|-----|
+| 3840x2160 30P 16:9 | 3840x2160 25P 16:9 |
+| 3840x2160 24P 16:9 | 3840x2160 24P 16:9 |
+| 3840x2160 24P 16:9 super | 3840x2160 24P 16:9 super |
+| 2976x2976 30P 1:1 | 2976x2976 25P 1:1 |
+| 2688x2688 30P 1:1 | 2688x2688 25P 1:1 |
+| 2704x1520 60P 16:9 | 2704x1520 50P 16:9 |
+| 2704x1520 30P 16:9 | 2704x1520 25P 16:9 |
+| 2704x1520 48P 16:9 | 2704x1520 48P 16:9 |
+| 2704x1520 24P 16:9 | 2704x1520 24P 16:9 |
+| 2704x1520 30P 16:9 super | 2704x1520 25P 16:9 super |
+| 2704x2032 30P 4:3 | 2704x2032 25P 4:3 |
+| 2560x1920 30P 4:3 | 2560x1920 25P 4:3 |
+| 2560x1440 60P 16:9 | 2560x1440 50P 16:9 |
+| 2560x1440 30P 16:9 | 2560x1440 25P 16:9 |
+| HDR 2560x1440 30P 16:9 | HDR 2560x1440 25P 16:9 |
+| 2304x1296 30P 16:9 | 2304x1296 25P 16:9 |
+| 1920x1440 60P 4:3 | 1920x1440 50P 4:3 |
+| 1920x1440 30P 4:3 | 1920x1440 25P 4:3 |
+| 1920x1440 48P 4:3 | 1920x1440 48P 4:3 |
+| 1920x1440 24P 4:3 | 1920x1440 24P 4:3 |
+| 1920x1080 60P 16:9 | 1920x1080 50P 16:9 |
+| 1920x1080 60P 16:9 super | 1920x1080 50P 16:9 super |
+| 1920x1080 45P 16:9 | 1920x1080 45P 16:9 |
+| 1920x1080 40P 16:9 | 1920x1080 40P 16:9 |
+| 1920x1080 30P 16:9 | 1920x1080 25P 16:9 |
+| 1920x1080 30P 16:9 super | 1920x1080 25P 16:9 super |
+| HDR 1920x1080 30P 16:9 | HDR 1920x1080 25P 16:9 |
+| 1920x1080 60I 16:9 | 1920x1080 50I 16:9 |
+| 1440x1080 60P 16:9 | 1440x1080 50P 16:9 |
+| 1440x1080 30P 16:9 | 1440x1080 25P 16:9 |
+| 1440x1080 60I 16:9 | 1440x1080 50I 16:9 |
+| 1600x1200 60P 4:3 | 1600x1200 50P 4:3 |
+| 1600x1200 30P 4:3 | 1600x1200 25P 4:3 |
+| 1440x1080 30P 4:3 | 1440x1080 25P 4:3 |
+| 1600x900 30P 16:9 | 1600x900 25P 16:9 |
+| 1280x720 60P 16:9 | 1280x720 50P 16:9 |
+| 1280x720 60P 16:9 super | 1280x720 50P 16:9 super |
+| 1280x720 30P 16:9 | 1280x720 25P 16:9 |
+| 848x480 60P 16:9 | 848x480 50P 16:9 |
+| 848x480 30P 16:9 | 848x480 25P 16:9 |
+| 848x480 30P 16:9 super | 848x480 50P 16:9 super |
+| 848x480 60P 16:9 super | 848x480 25P 16:9 super |
+| 720x480 60P 16:9 | 720x480 50P 16:9 |
+| 720x480 30P 4:3 | 720x480 25P 4:3 |
+| 1280x960 60P 4:3 | 1280x960 50P 4:3 |
+| 1280x960 30P 4:3 | 1280x960 25P 4:3 |
+| 960x540 30P 16:9 | 960x540 25P 16:9 |
+| 640x360 30P 16:9 | 640x360 25P 16:9 |
+| 640x480 60P 4:3 | 640x480 50P 4:3 |
+| 640x480 30P 4:3 | 640x480 25P 4:3 |
+| 432x240 60P 16:9 | 432x240 50P 16:9 |
+| 432x240 30P 16:9 | 432x240 25P 16:9 |
+| 320x240 30P 4:3 | 320x240 25P 4:3 |
+| 352x240 30P 4:3 | 352x240 25P 4:3 |
+| 2560x1440 50P 16:9 | 2560x1440 60P 16:9 |
+| 1920x1080 48P 16:9 | 1920x1080 48P 16:9 |
+| 1920x1080 24P 16:9 | 1920x1080 24P 16:9 |
+| 1920x1080 15P 16:9 | 1920x1080 15P 16:9 |
+| 1600x1200 48P 4:3 | 1600x1200 48P 4:3 |
+| 1600x1200 24P 4:3 | 1600x1200 24P 4:3 |
+| 1280x960 48P 4:3 | 1280x960 48P 4:3 |
+| 1280x960 24P 4:3 | 1280x960 24P 4:3 |
+| 1280x720 48P 16:9 | 1280x720 48P 16:9 |
+| 1280x720 24P 16:9 | 1280x720 24P 16:9 |
+| 848x480 48P 16:9 | 848x480 48P 16:9 |
+| 848x480 24P 16:9 | 848x480 24P 16:9 |
+| 640x480 48P 4:3 | 640x480 48P 4:3 |
+| 640x480 24P 4:3 | 640x480 24P 4:3 |
+| 1920x1080 120P 16:9 | 1920x1080 100P 16:9 |
+| 1920x1080 120P 16:9 super | 1920x1080 100P 16:9 super |
+| 1920x1080 100P 16:9 | 1920x1080 100P 16:9 |
+| 1280x720 240P 16:9 | 1280x720 200P 16:9 |
+| 1280x720 200P 16:9 | 1280x720 200P 16:9 |
+| 1280x720 120P 16:9 | 1280x720 100P 16:9 |
+| 1280x720 120P 16:9 super | 1280x720 100P 16:9 super |
+| 848x480 240P 16:9 | 848x480 200P 16:9 |
+| 848x480 120P 16:9 | 848x480 100P 16:9 |
+| 848x480 90P 16:9 super | 848x480 90P 16:9 super |
+| 848x480 120P 16:9 super | 848x480 100P 16:9 super |
+| 640x480 240P 4:3 | 640x480 200P 4:3 |
+| 640x480 120P 4:3 | 640x480 100P 4:3 |
+| 432x240 240P 16:9 | 432x240 200P 16:9 |
+| 432x240 120P 16:9 | 432x240 100P 16:9 |
+| 320x240 120P 4:3 | 320x240 100P 16:9 |
+| 1280x960 120P 4:3 | 1280x960 100P 4:3 |
+| 1920x1080 90P 16:9 super | 1920x1080 90P 16:9 super |
