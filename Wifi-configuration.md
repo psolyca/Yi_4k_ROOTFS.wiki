@@ -1,7 +1,37 @@
-To configure properly the wifi :
+The main configuration file is common for connection methods (wifi and/or ethernet).
 
-* Create a file called wifi.conf at the root of your SDCard (case sensitive so wifi.conf not Wifi.conf)
-* To connect to an AP (station mode), add these parameters (minimal) :
+## Sections
+The file is divided into two main sections :
+* Wifi
+* Ethernet
+
+The wifi configuration is sub-divided into 3 parts :
+* Common 
+* Station mode a.k.a. STA MODE
+* Access point a.k.a. AP MODE
+
+## The file
+You have to create a file called **wifi.conf** on your SDCard (case sensitive so **w**ifi.conf not **W**ifi.conf).
+
+**Do not put it in a sub-folder, it is on the root of the SDCard.**
+
+Empty lines and lines starting with # are ignored, thus to desactivate a parameter, put a # in front of the line. 
+
+## Wifi configuration
+All wifi parameters (station mode and AP mode) could be used in the same wifi.conf file. The choice is done in the wifi menu, station mode (to connect to an AP) or AP mode (to create an AP).
+
+But the choice could be forced in the configuration file by adding this parameter :
+
+```
+# ap: SoftAP mode
+# sta: Station mode
+# Remove the # to activate it
+#WIFI_MODE=ap
+```
+The choice in the wifi menu is by passed by this value.
+
+### Station mode
+To connect to an Access Point (station mode), add these parameters (minimal and default one) :
 
 ```
 ##### STA mode configuration ##########################################
@@ -9,11 +39,13 @@ To configure properly the wifi :
 ESSID=your_AP_SSID
 # Passphrase. Leave empty at no security mode
 PASSWORD=your_AP_password
-# Device Name for AMBA Discovery Protocol (optional)
-STA_DEVICE_NAME=the_name_you_want_to_use_for_your_cam (different for each cam)
+# Device Name for AMBA Discovery Protocol (optional and different for each cam)
+STA_DEVICE_NAME=the_name_you_want_to_use_for_your_cam 
+# Static IP address if your access point does not have a DHCP server (remove # to activate)
+#STA_IP=your_static_ip_address 
 ```
-
-* To create an AP (AP mode), add these parameters :
+### Access point mode
+To create an Access Point (AP mode), add these parameters (default one):
 
 ```
 ##### SoftAP configuration ##########################################
@@ -38,6 +70,16 @@ AP_PUBLIC=no
 AP_PASSWD=the_password_you_want
 ```
 
-Both parameters could be used in the same wifi.conf file.
+## Ethernet configuration
+These parameters could be added with wifi parameters as both connection could be used in the same time.
 
-The choice is done in the wifi menu, station mode (to connect to an AP) or AP mode (to create an AP).
+To connect a USB host to the Yi (computer or smartphone), add these parameters :
+```
+##### Ethernet over USB configuration ##########################################
+# Enable or not ethernet over USB (yes|no)
+ETHER_MODE=no
+# Keep wifi with ethernet connection (yes|no)
+KEEP_WIFI=yes
+# IP of the Yi
+ETHER_IP=192.168.40.1
+```
