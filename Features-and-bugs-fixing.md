@@ -13,3 +13,6 @@
 * Add persistant wifi.conf file in the firmware to avoid lost of the SDCard or bad SDCard (Thanks to [@lucky lin](https://github.com/luckylz2git))
 * Add ethernet over USB driver to replace/complete wifi connection (start with wifi script)
 
+## Others related to the firmware
+* RTMP bitrate modification
+* RTMP resolution modification
