@@ -1,7 +1,7 @@
 ## Description
 A python script (cmdyi.py) is launch when any connection starts (wifi or ethernet) and when a folder called `events` is created in the SDCard.
 
-This main script look for others python scripts in this folder which are named as the name of the event (i.e. adapter_status.py for adapter_status event) which are [listed here](events_list).
+This main script look for others python scripts in this folder which are named as the name of the event (i.e. adapter_status.py for adapter_status event) which are [listed here](#events_list).
 
 The file must contain the function `cmd(obj, _res)` :
 * obj
@@ -29,9 +29,9 @@ def cmd(obj, _res):
         obj.execute(args, _sCB= True)
 ```
 Where :
-* value is the one describe in the [events list](events_list)
-* API command is the command in the [commands list](commands_list)
-* argument is a argument of the [commands](commands_list) or None if no argument needed
+* value is the one describe in the [events list](#events_list)
+* API command is the command in the [commands list](#commands_list)
+* argument is a argument of the [commands](#commands_list) or None if no argument needed
 As the script is a python script, all kind of things could be done before returning args dictionnary.
 
 ## <a id="events_list"></a> Events list
@@ -130,7 +130,7 @@ If no argument given, use `None`in the script.
 * setDateTime {"yyyy-MM-dd HH:mm:ss"}
 * setSystemMode {capture|record}
 * getVideoResolution
-* setVideoResolution {One value choosen in the [resolutions table](resolutions_table)}
+* setVideoResolution {One value choosen in the [resolutions table](#resolutions_table)}
 * getPhotoResolution
 * setPhotoResolution {'12MP (4000x3000 4:3) fov:w' | '7MP (3008x2256 4:3) fov:w' | '7MP (3008x2256 4:3) fov:m' | '5MP (2560x1920 4:3) fov:m' | '8MP (3840x2160 16:9) fov:w'}
 * getPhotoWhiteBalance
