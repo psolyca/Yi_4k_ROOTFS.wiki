@@ -197,6 +197,7 @@ If no argument given, use `None`in the script.
 * setLoopDuration { '5 minutes' | '20 minutes' | '60 minutes' | '120 minutes' | 'max'}
 
 <a id="resolutions_table"></a> Resolutions table
+
 | NTSC | PAL |
 |------|-----|
 | 3840x2160 30P 16:9 | 3840x2160 25P 16:9 |
