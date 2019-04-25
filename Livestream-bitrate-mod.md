@@ -11,7 +11,7 @@ where qualityX is one of high, medium and lower.
 Values of lower and upper multiplicators are always egal to 1.0 so no need to change them.  
 
 ## Instructions
-In the [live video bitrates addresses tablen](Live-video-bitrates-addresses-per-resolution) search for the resolution you want to tweak, for example ```1920x1080p``` which corresponds to ```0xA06E50BC``` which is the address of the multiplicator of the high quality setting of that resolution.  
+In the [live video bitrates addresses table](Live-video-bitrates-addresses-per-resolution) search for the resolution you want to tweak, for example ```1920x1080p``` which corresponds to ```0xA06E50BC``` which is the address of the multiplicator of the high quality setting of that resolution.  
 To get the address of the multiplicator of the medium quality setting of that resolution, add: 0x10 i.e.  0xA06E50CC.  
 To get the address of the multiplicator of the low quality setting of that resolution, add: 0x20 i.e. 0xA06E50DC.  
 To get the address of the lower bound of each quality setting, add 0x04 to the multiplicator address of that quality of that resolution,  i.e.  0xA06E50C0.  
