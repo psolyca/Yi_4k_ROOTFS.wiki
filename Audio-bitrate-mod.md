@@ -1,7 +1,9 @@
+## Description
+This mod allows to change the bitrate value of audio.
+
 ## Instructions
-Same as [video bitrate mod](Video-bitrate-mod#vbr_instruc)  
-[Audio bitrate address](Audio-bitrate-address)  
-[Audio bitrates conversion](Audio-bitrates-conversion)  
+Get the audio address in the [audio bitrate address](Audio-bitrate-address)  (I know, one page for one value !!)  
+Get the new bitrate value in the [audio bitrates conversion](Audio-bitrates-conversion) table.  
 
 ## Example
 ```
