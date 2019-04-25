@@ -5,4 +5,4 @@
 | 0xA06E513C | 848x480p |
 | 0xA06E517C | 640x360p* |
 
-* Hidden resolution in the official app on smartphone. This resolution is only available by telnet.
+```*``` Hidden resolution in the official app on smartphone. This resolution is only available by telnet.
