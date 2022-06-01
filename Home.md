@@ -9,8 +9,7 @@
 
 ### Other things :
 * How is [composed the firmware](Firmware-composition)
-* How to [unpack the original firmware](Unpacking-the-original-firmware)
-* How to [pack your own custom firmware](Packing-your-own-firmware)
+* How to [building your own custom firmware](Building-your-own-firmware)
 
 ### The Yi4k device
 * What is [the device](Hardware)
