@@ -5,7 +5,8 @@
 * How to control [connection](Wifi-configuration) of the Yi4k with the world
 * How to control [events](Events-callback) from/to the Yi4k
 * How to control the Yi4k at [boot](Boot-scripts)
-* How to change [hardcoded values](Hacking-the-memory) Bitrate mod, RTMP mod, other mod
+* How to change [hardcoded values](Hacking-the-memory) aka Bitrate mod, RTMP mod, other mod
+* How to connect to your own [livestream server](livestream-server] with the custom firmware
 
 ### Other things :
 * How is [composed the firmware](Firmware-composition)
